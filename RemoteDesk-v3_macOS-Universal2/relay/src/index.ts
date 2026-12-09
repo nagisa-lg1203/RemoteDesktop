@@ -9,7 +9,7 @@ export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url); const parts = url.pathname.split('/').filter(Boolean);
     if (url.pathname === '/') return new Response(PORTAL, { headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'self'; script-src 'unsafe-inline'; connect-src 'self' wss:; style-src 'unsafe-inline'" } });
-    if (url.pathname === '/pass.html') return new Response(PASS_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'" } });
+    if (url.pathname === '/pass' || url.pathname === '/pass.html') return new Response(PASS_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'" } });
     if ((parts[0] === 'agent' || parts[0] === 'pc') && nameOk(parts[1] || '')) {
       if (parts[0] === 'pc' && url.pathname === '/pc/' + parts[1] && request.headers.get('Upgrade') !== 'websocket') return Response.redirect(url.origin + '/pc/' + parts[1] + '/', 308);
       return env.ROOM.getByName(parts[1]).fetch(request);
