@@ -4,7 +4,7 @@ import mss
 from PIL import Image
 
 WIDTH = 854
-QUALITY = 50
+QUALITY = 100
 INTERVAL = 0.1
 
 
