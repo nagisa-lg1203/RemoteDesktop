@@ -37,22 +37,20 @@
 
 ## 2. PC 側セットアップ
 
-### 2.1 依存パッケージ
+ホスト：Windows 10/11、Python 3.12 以上（[python.org](https://www.python.org/downloads/) からインストールし、「Add python.exe to PATH」にチェック）。
 
-```powershell
-cd （RemoteDesk-v3 フォルダ）
-py -m pip install -r requirements.txt
-```
+### 2.1 setup.bat を実行する
 
-- ホスト：Windows 10/11、Python 3.12 以上
+フォルダ内の **`setup.bat` をダブルクリック**します。次の処理が順番に自動で進みます。
 
-### 2.2 設定ファイル
+1. Python（`py`）があるか確認。なければ案内を出して止まります
+2. 依存パッケージをインストール（`py -m pip install -r requirements.txt`）
+3. `config.json` がなければ作成します。途中で **PC 名の入力**を求められます（英小文字・数字・ハイフン、3〜24文字）。合言葉（`host_secret`）は自動生成されます。既に `config.json` がある場合は上書きしません
+4. パスワード2枚の設定（接続用と操作用、**別々のパスワードで各12文字以上**）。パスワードは PC ごとに独立です
 
-```powershell
-copy config.example.json config.json
-```
+「Setup complete.」と表示されれば完了です。手作業でやる場合の内訳は、上の1〜4と同じです（`config.json` は `config.example.json` のコピーで、`pc_name` と `host_secret` を書き換えたもの）。
 
-主なキー：
+### 2.2 設定ファイルの主なキー
 
 | キー | 意味 | 既定値 |
 |---|---|---|
@@ -67,26 +65,13 @@ copy config.example.json config.json
 | `x264_preset` / `use_qsv` | WebRTC 映像のエンコード設定 | veryfast / false |
 | `keep_awake` | 操作中のスリープ抑止 | true |
 
-### 2.3 パスワード2枚の設定
-
-```powershell
-py server.py --set-passwords
-```
-
-接続用と操作用の、**別々のパスワード（各12文字以上）**を設定します。パスワードは PC ごとに独立です。
-
 ---
 
 ## 3. 起動方法
 
 ### 3.1 中継モード（標準）
 
-`start.ps1` を実行すると、サーバーと agent が別々のウィンドウで起動します：
-
-```powershell
-cd （RemoteDesk-v3 フォルダ）
-.\start.ps1
-```
+フォルダ内の **`start.bat` をダブルクリック**すると、サーバーと agent が別々のウィンドウで起動します。
 
 個別に起動する場合は、2つのウィンドウでそれぞれ実行します：
 
@@ -132,11 +117,11 @@ py server.py --cert cert.pem --key key.pem
 
 ## 4. 新しい PC を中継に登録する
 
-1. その PC で第2章のセットアップを済ませます
-2. `config.json` で決めます：
-   - `pc_name`：英小文字・数字・ハイフン、3〜24文字。他の PC と重複不可。予約語（`api` / `agent` / `pc` / `admin` / `login`）は使えません
-   - `host_secret`：その PC 専用の合言葉。他の PC とは別物にしてください
-3. `start.ps1` を実行します（`py server.py --plain` と `py agent.py` が別々のウィンドウで起動します）
+1. その PC で第2章のセットアップ（`setup.bat`）を済ませます
+2. PC 名は setup.bat の途中で入力します：
+   - 英小文字・数字・ハイフン、3〜24文字。他の PC と重複不可。予約語（`api` / `agent` / `pc` / `admin` / `login`）は使えません
+   - 合言葉（`host_secret`）は自動生成され、その PC 専用のものになります
+3. `start.bat` をダブルクリックします（`py server.py --plain` と `py agent.py` が別々のウィンドウで起動します）
 
 **agent が最初に中継へ接続した時点で、その名前はその合言葉で確保されます。**
 
@@ -239,7 +224,7 @@ npx wrangler deploy
 
 | 症状 | 原因と対処 |
 |---|---|
-| 「PC is offline」と出る | PC 側で server.py / agent.py が起動していない。`start.ps1` で両方を起動する |
+| 「PC is offline」と出る | PC 側で server.py / agent.py が起動していない。`start.bat` で両方を起動する |
 | agent に `InvalidURI` が繰り返される | `relay_url` の形式不正。`wss://` で始まる完全な URL か、値に余計な文字が入っていないか確認 |
 | agent に `InvalidStatus` が繰り返される | 接続先で中継が受けていない。中継のデプロイと Route の登録を確認（第7章の routes の注意） |
 | agent は無言なのに繋がらない | 合言葉がその名前の登録と違う可能性。`pc_name` と `host_secret` の組を確認（違う名前で試すと切り分けできる） |
@@ -269,7 +254,8 @@ RemoteDesk-v3/
 ├─ mkcert.py          LAN 用の自己署名証明書を作成
 ├─ config.example.json 設定の雛形（コピーして config.json に）
 ├─ requirements.txt
-├─ start.ps1          起動ランチャー
+├─ setup.bat          初期設定（ダブルクリック）
+├─ start.bat          起動ランチャー（ダブルクリック）
 └─ relay/
    ├─ wrangler.toml   中継の設定
    └─ src/index.ts    中継本体（ポータル＋名前ごとの部屋）
